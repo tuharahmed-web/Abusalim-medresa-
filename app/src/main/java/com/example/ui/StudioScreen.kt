@@ -167,7 +167,9 @@ fun StudioScreen(
     }
 
     val onPrint: () -> Unit = {
-        CertificateExporter.printCertificate(context, data, fonts)
+        scope.launch {
+            CertificateExporter.printCertificate(context, data, fonts)
+        }
     }
 
     val onPickLogo: () -> Unit = {

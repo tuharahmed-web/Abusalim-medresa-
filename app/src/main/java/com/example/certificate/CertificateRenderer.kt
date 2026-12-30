@@ -265,10 +265,10 @@ object CertificateRenderer {
             CertificateFrames.drawOfficialStamp(canvas, centers[1], 666f, 50f, customStamp, fonts)
         }
 
-        drawRoyalFooterBox(canvas, centers[0], colW - 24f, "✎", "", "توقيع المدير", "የአስተዳደር ፊርማ | Director", fonts)
-        drawRoyalFooterBox(canvas, centers[1], colW - 24f, "✦", data.formattedDateEc, "التاريخ والختم", "ቀን (ዓ.ል.) እና ማኅተም", fonts)
-        drawRoyalFooterBox(canvas, centers[2], colW - 24f, "◈", data.displayCertNo, "توقيع الأستاذ/ة", "የመምህሩ/ቷ ፊርማ | Instructor", fonts)
-        drawRoyalFooterBox(canvas, centers[3], colW - 24f, "◉", "", "توقيع الطالب/ة", "የተማሪው/ዋ ፊርማ | Student", fonts)
+        drawRoyalFooterBox(canvas, centers[0], colW - 24f, FooterIcon.PEN, "", "توقيع المدير", "የአስተዳደር ፊርማ | Director", fonts)
+        drawRoyalFooterBox(canvas, centers[1], colW - 24f, FooterIcon.CALENDAR, data.formattedDateEc, "التاريخ والختم", "ቀን (ዓ.ል.) እና ማኅተም", fonts)
+        drawRoyalFooterBox(canvas, centers[2], colW - 24f, FooterIcon.BOOK, data.displayCertNo, "توقيع الأستاذ/ة", "የመምህሩ/ቷ ፊርማ | Instructor", fonts)
+        drawRoyalFooterBox(canvas, centers[3], colW - 24f, FooterIcon.PERSON, "", "توقيع الطالب/ة", "የተማሪው/ዋ ፊርማ | Student", fonts)
 
         // -------- Bottom Motto Pill --------
         drawMottoPill(
@@ -356,11 +356,13 @@ object CertificateRenderer {
         drawCenteredText(canvas, label2, cx, lineY + 29f, 10.5f, CertColors.Muted, fonts.arabicRegular, width)
     }
 
+    private enum class FooterIcon { PEN, CALENDAR, BOOK, PERSON }
+
     private fun drawRoyalFooterBox(
         canvas: Canvas,
         cx: Float,
         maxWidth: Float,
-        badgeGlyph: String,
+        icon: FooterIcon,
         value: String,
         titleAr: String,
         subtitle: String,
@@ -377,9 +379,9 @@ object CertificateRenderer {
             strokeWidth = 1.6f
             style = Paint.Style.STROKE
         }
-        canvas.drawCircle(cx, badgeY, 13f, fill)
-        canvas.drawCircle(cx, badgeY, 13f, stroke)
-        drawCenteredText(canvas, badgeGlyph, cx, badgeY + 5f, 13f, CertColors.EmeraldDark, fonts.latinBold, 24f)
+        canvas.drawCircle(cx, badgeY, 13.5f, fill)
+        canvas.drawCircle(cx, badgeY, 13.5f, stroke)
+        drawFooterIcon(canvas, icon, cx, badgeY)
 
         val lineY = 682f
         if (value.isNotBlank()) {
@@ -396,6 +398,63 @@ object CertificateRenderer {
 
         drawCenteredText(canvas, titleAr, cx, lineY + 18f, 14.5f, CertColors.EmeraldDark, fonts.amiriBold, maxWidth)
         drawCenteredText(canvas, subtitle, cx, lineY + 34f, 10.6f, CertColors.InkSub, fonts.ethiopicRegular, maxWidth)
+    }
+
+    private fun drawFooterIcon(canvas: Canvas, icon: FooterIcon, cx: Float, cy: Float) {
+        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = CertColors.EmeraldDark
+            strokeWidth = 1.6f
+            strokeCap = Paint.Cap.ROUND
+            strokeJoin = Paint.Join.ROUND
+            style = Paint.Style.STROKE
+        }
+        val f = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = CertColors.EmeraldDark
+            style = Paint.Style.FILL
+        }
+        when (icon) {
+            FooterIcon.PEN -> {
+                val path = android.graphics.Path().apply {
+                    moveTo(cx - 5.5f, cy + 5.5f)
+                    lineTo(cx - 3.5f, cy + 1f)
+                    lineTo(cx + 3.5f, cy - 6f)
+                    lineTo(cx + 6f, cy - 3.5f)
+                    lineTo(cx - 1f, cy + 3.5f)
+                    close()
+                }
+                canvas.drawPath(path, p)
+                canvas.drawLine(cx - 5.5f, cy + 6f, cx + 4.5f, cy + 6f, p)
+            }
+            FooterIcon.CALENDAR -> {
+                canvas.drawRoundRect(RectF(cx - 5.5f, cy - 4.5f, cx + 5.5f, cy + 5.5f), 1.5f, 1.5f, p)
+                canvas.drawLine(cx - 5.5f, cy - 1.5f, cx + 5.5f, cy - 1.5f, p)
+                canvas.drawLine(cx - 3f, cy - 6.5f, cx - 3f, cy - 3.5f, p)
+                canvas.drawLine(cx + 3f, cy - 6.5f, cx + 3f, cy - 3.5f, p)
+                canvas.drawCircle(cx, cy + 2f, 1.2f, f)
+            }
+            FooterIcon.BOOK -> {
+                val path = android.graphics.Path().apply {
+                    moveTo(cx - 6f, cy - 4f)
+                    quadTo(cx - 3f, cy - 5.5f, cx, cy - 3.5f)
+                    quadTo(cx + 3f, cy - 5.5f, cx + 6f, cy - 4f)
+                    lineTo(cx + 6f, cy + 4.5f)
+                    quadTo(cx + 3f, cy + 3f, cx, cy + 5f)
+                    quadTo(cx - 3f, cy + 3f, cx - 6f, cy + 4.5f)
+                    close()
+                }
+                canvas.drawPath(path, p)
+                canvas.drawLine(cx, cy - 3.5f, cx, cy + 5f, p)
+            }
+            FooterIcon.PERSON -> {
+                canvas.drawCircle(cx, cy - 3.2f, 2.7f, f)
+                val body = android.graphics.Path().apply {
+                    moveTo(cx - 5.5f, cy + 5.5f)
+                    quadTo(cx - 5.5f, cy + 0.8f, cx, cy + 0.8f)
+                    quadTo(cx + 5.5f, cy + 0.8f, cx + 5.5f, cy + 5.5f)
+                }
+                canvas.drawPath(body, p)
+            }
+        }
     }
 
     private fun drawMottoPill(
@@ -424,12 +483,9 @@ object CertificateRenderer {
         paint.strokeWidth = 2f
         canvas.drawRoundRect(rect, 17f, 17f, paint)
 
-        val combined = "$arText   |   $amText"
         drawCenteredText(canvas, arText, cx - 140f, topY + 22f, 14.5f, CertColors.GoldLight, fonts.amiriBold, 250f)
         drawCenteredText(canvas, "|", cx, topY + 21f, 13f, CertColors.Gold, fonts.latinBold, 20f)
         drawCenteredText(canvas, amText, cx + 150f, topY + 21f, 11.8f, CertColors.GoldLight, fonts.ethiopicBold, 290f)
-        // suppress unused warning
-        if (combined.isEmpty()) Unit
     }
 
     private fun fittedPaint(

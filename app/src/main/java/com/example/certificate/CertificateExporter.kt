@@ -148,15 +148,18 @@ object CertificateExporter {
         }
     }
 
-    fun printCertificate(
+    suspend fun printCertificate(
         context: Context,
         data: CertificateData,
         fonts: CertificateTypefaces,
     ) {
+        val (customLogo, customStamp) = withContext(Dispatchers.IO) {
+            val logo = data.customLogoUri?.let { CertificateBitmapLoader.decodeScaledBitmap(context, it, 640) }
+            val stamp = data.customStampUri?.let { CertificateBitmapLoader.decodeScaledBitmap(context, it, 640) }
+            logo to stamp
+        }
         val printManager = context.getSystemService(Context.PRINT_SERVICE) as? PrintManager ?: return
         val jobName = context.getString(R.string.print_job_name, data.studentEn.ifBlank { data.studentAm.ifBlank { "Student" } })
-        val customLogo = data.customLogoUri?.let { CertificateBitmapLoader.decodeScaledBitmap(context, it, 640) }
-        val customStamp = data.customStampUri?.let { CertificateBitmapLoader.decodeScaledBitmap(context, it, 640) }
 
         val attributes = PrintAttributes.Builder()
             .setMediaSize(PrintAttributes.MediaSize.ISO_A4.asLandscape())
